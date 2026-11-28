@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  analysisProblems,
   analyzeDocument,
   classifiedReferences,
   completionAt,
@@ -167,4 +168,52 @@ test('a declaration of every name resolves each name in its scope to that key', 
   assert.deepEqual(completionAt(doc, lineText, { line: 4, character: lineText.length }, stack), []);
   const bare = stackFor(protocolDsl, 'cases:\n  - if: protocol.mock_exists\n');
   assert.deepEqual(classifiedReferences(bare.doc, bare.stack).map((classified) => classified.kind), ['error']);
+});
+
+const slashMappedDsl = parsedDsl(dslEntry('tests', {
+  file_includes: ['**/*.yml'],
+  scopes: { ENTRY: scope({ named_by_parent_key: true }) },
+  declarations: [declaration('$.*.*', 'ENTRY', { scope_key_delimiter_mapping: { '/': '_' } })],
+  references: [
+    reference('^ref (?<type>[a-z_]+)\\.(?<name>[a-z_]+)', 'ENTRY', { scope_group: 'type', text_after_name_allowed: true }),
+  ],
+}));
+
+test('a reference names a parent key with its delimiters mapped, and completion writes it so', () => {
+  const mappedText = 'mock/queue:\n  orders:\n    a: 1\n  billing:\n    b: ref mock_queue.orders\n    c: ref mock/queue.orders\n';
+  const { doc, stack } = stackFor(slashMappedDsl, mappedText);
+  assert.deepEqual(doc.symbols.map((symbol) => [symbol.scope, symbol.delimiterMappedScope, symbol.name]), [
+    ['mock/queue', 'mock_queue', 'orders'],
+    ['mock/queue', 'mock_queue', 'billing'],
+  ]);
+  assert.deepEqual(classifiedReferences(doc, stack).map((classified) => classified.kind), ['local']);
+  const definition = definitionAt(doc, { line: 4, character: 10 }, stack);
+  assert.equal(definition.path, filePath);
+  const lineText = '    b: ref mock_queue.or';
+  const labels = completionAt(doc, lineText, { line: 4, character: lineText.length }, stack).map((item) => item.label);
+  assert.ok(labels.includes('ref mock_queue.orders'), JSON.stringify(labels));
+});
+
+test('parent keys that map to the same text are a problem at each', () => {
+  const collidingText = 'mock/queue:\n  orders: {}\nmock_queue:\n  billing: {}\n';
+  const { doc, stack } = stackFor(slashMappedDsl, collidingText);
+  const message = '`mock/queue`, `mock_queue` map to the same `mock_queue`';
+  assert.deepEqual(analysisProblems(doc, stack).map((problem) => [problem.range.start.line, problem.message]), [
+    [0, message],
+    [2, message],
+  ]);
+});
+
+test('a declaration rule without a delimiter mapping names its parent key as written', () => {
+  const unmappedDsl = parsedDsl(dslEntry('tests', {
+    file_includes: ['**/*.yml'],
+    scopes: { ENTRY: scope({ named_by_parent_key: true }) },
+    declarations: [declaration('$.*.*', 'ENTRY')],
+    references: [reference('^ref (?<type>[a-z_]+)\\.(?<name>[a-z_]+)', 'ENTRY', { scope_group: 'type' })],
+  }));
+  assert.deepEqual(unmappedDsl.declarations[0].scopeKeyDelimiterMapping, {});
+  const { doc, stack } = stackFor(unmappedDsl, 'queue:\n  orders: {}\n  billing:\n    b: ref queue.orders\n');
+  assert.deepEqual(doc.symbols.map((symbol) => symbol.delimiterMappedScope), ['queue', 'queue']);
+  assert.deepEqual(classifiedReferences(doc, stack).map((classified) => classified.kind), ['local']);
+  assert.deepEqual(analysisProblems(doc, stack), []);
 });

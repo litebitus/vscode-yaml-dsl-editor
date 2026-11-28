@@ -1,0 +1,5 @@
+mock/queue:
+  mock-orders:
+    size: 1
+  mock-billing:
+    dead_letter: ref mock_queue.mock_orders

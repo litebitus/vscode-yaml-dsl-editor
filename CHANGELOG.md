@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- References
+  - A reference names a parent key with its delimiters mapped by the declaration rule's `scope_key_delimiter_mapping`, in resolving, completion and rename; parent keys mapping to the same text are a problem at each.
+
 ## 0.12.2 - 2026-11-26
 
 - Schemas
