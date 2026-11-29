@@ -3,7 +3,7 @@
 ## Unreleased
 
 - References
-  - A reference names a parent key with its delimiters mapped by the declaration rule's `scope_key_delimiter_mapping`, in resolving, completion and rename; parent keys mapping to the same text are a problem at each.
+  - A reference names a declaration's qualified name, its parent key and its name, with their delimiters mapped by the declaration rule's `qualified_name_delimiter_mapping`, in resolving, completion and rename; parent keys, or names, mapping to the same text are a problem at each.
 
 ## 0.12.2 - 2026-11-26
 
