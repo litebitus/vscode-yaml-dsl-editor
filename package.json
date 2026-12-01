@@ -836,7 +836,7 @@
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "3.1178.0",
-    "@vscode/test-cli": "0.0.10",
+    "@vscode/test-cli": "0.0.15",
     "@vscode/test-electron": "3.1.0",
     "vscode-oniguruma": "2.0.1",
     "vscode-textmate": "9.3.2"
@@ -847,8 +847,8 @@
     "vscode-languageserver": "9.0.1",
     "vscode-languageserver-textdocument": "1.0.15",
     "yaml": "2.9.1",
-    "yaml-dsl-spec": "0.5.1-snapshot.20261129040343",
-    "yaml-dsl-spec-schema-reader-github": "0.5.1-snapshot.20261129040343",
-    "yaml-dsl-spec-schema-reader-s3": "0.5.1-snapshot.20261129040343"
+    "yaml-dsl-spec": "0.5.1",
+    "yaml-dsl-spec-schema-reader-github": "0.5.1",
+    "yaml-dsl-spec-schema-reader-s3": "0.5.1"
   }
 }
