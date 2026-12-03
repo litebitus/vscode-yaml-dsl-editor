@@ -1294,5 +1294,6 @@ Every color the extension draws with comes from its theme, a palette of roles. T
 - The config states what a placeholder form does to the value it puts in, such as CloudFormation's `&{…}` dropping non-alphanumeric characters, so a name written with it is spelled as the expansion spells it.
 - Find All References on a declaration lists every reference to it across the common layer and each overlay.
 - The formatter, as designed under Formatting.
+- A comment starting with a configured marker, such as `# TODO:`, is a warning, its markers and its file decoration settings under `yaml-dsl-editor.warning.commentMarker.*`.
 - The package ships the client, the server and the validation worker each bundled by esbuild, with the code cache keyed by the bundles and ajv's runtime modules bundled in, in place of `lib/` and `node_modules`.
 - A call key reads as its field everywhere, as the YAML DSL standard states: `message fn.format*` is the field `message`. Hover and the required-field check read the field, while validation of unknown fields and of the field's type, field-name completion and required-field filling read the key as written. A schema written before the standard, admitting the call key as written, is still read.
